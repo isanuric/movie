@@ -7,9 +7,9 @@ Docker, Kubectl, Minikube, Kustomization, Java11
 * Run bash script and follow commands  
 `$ bash ./start.sh`  
 * Test it (create some entities)  
-`$ for i in {1..5}; do curl -X POST localhost/movie/save-random; echo; done`
+`$ for i in {1..5}; do curl -X POST localhost/save-random; echo; done`
 
-For more details see start.sh 
+For more details see `/start.sh` 
 
 ## Quick Start Local
 * Initial postgres docker  
@@ -17,4 +17,4 @@ For more details see start.sh
 `$ docker run --name my-postgres -p 5432:5432 -e POSTGRES_PASSWORD=REMOVED -d postgres:latest`  
 `$ docker exec -it my-postgres psql -U postgres` (optional: to psql into db)  
 `$ spring-boot:run`
-* End points are located in ` src/main/java/com/isanuric/movie/controller/`
+* End points are located in `src/main/java/com/isanuric/movie/controller/`
