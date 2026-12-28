@@ -15,7 +15,7 @@ fi
 eval $(minikube docker-env)
 
 # Docker
-mvn clean install
+./gradlew clean build
 docker build --tag=movie:0.0.1-SNAPSHOT .
 
 # Build and apply manifests

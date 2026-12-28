@@ -1,7 +1,7 @@
 # Movie API
 
 ## Dependencies and required tools
-Maven 3.9+, Java 25, Docker, Kubectl, Minikube, Kustomize
+Java 25 (JDK; Gradle comes with the wrapper `./gradlew`), Docker, Kubectl, Minikube, Kustomize
 
 Spring Boot 4.2, PostgreSQL 19
 
@@ -26,7 +26,7 @@ For more details see `/start.sh`
 `$ docker pull postgres:19`  
 `$ docker run --name postgres-local -p 5432:5432 -e POSTGRES_PASSWORD="$DB_PW" -d postgres:19`  
 `$ docker exec -it postgres-local psql -U postgres` (optional: psql into db)  
-`$ mvn spring-boot:run -Plocal`
+`$ ./gradlew bootRun --args='--spring.profiles.active=local'`
 * Test it (create some entities and check REST API Documentation)
     * `$ curl -X POST localhost:8080/movie -H 'Content-Type: application/json' -d '{"name":"Taxi Driver","author":"Paul Schrader","regisseur":"Martin Scorsese","releaseYear":1976,"genre":"Drama","rating":8.2}'`
     * [REST API Documentation](http://localhost:8080/swagger-ui.html)
@@ -47,7 +47,7 @@ Empty search filters are ignored; movies without a value sort last.
 Spring Data REST also serves `/movies`; its list is paged (20 per page by default, `?page=` and `?size=`).
 
 ## Tests
-`$ mvn test` (uses in-memory H2)
+`$ ./gradlew test` (uses in-memory H2)
 
 ## Upgrading an existing cluster
 The PostgreSQL 19 deployment starts with an empty volume (`/tmp/postgres19`). Old data is not migrated.
