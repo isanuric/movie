@@ -6,8 +6,10 @@ Maven 3.9+, Java 25, Docker, Kubectl, Minikube, Kustomize
 Spring Boot 4.2, PostgreSQL 19
 
 ## Database password
-No password is stored in the repository. Set one before you start:
+No password is stored in the repository. Choose one:
 `$ export DB_PW='<your password>'`
+
+Set `DB_PW` before you start: `start.sh` creates the Kubernetes secret `movie-secret` from it (not with `minikube-active`, which reuses the existing secret).
 
 ## Quick Start in Kubernetes
 * Run bash script and follow commands  
