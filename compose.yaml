@@ -1,0 +1,30 @@
+services:
+  # named like the Kubernetes service, so application.properties works unchanged
+  postgres-service:
+    image: postgres:19
+    environment:
+      POSTGRES_PASSWORD: ${DB_PW:?set DB_PW to the database password}
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 2s
+      retries: 30
+
+  movie:
+    build: .
+    image: movie:0.0.1-SNAPSHOT
+    environment:
+      DB_PW: ${DB_PW}
+    ports:
+      - "127.0.0.1:${APP_PORT:-8080}:8080"
+    depends_on:
+      postgres-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:8080/actuator/health"]
+      interval: 3s
+      retries: 30
+
+volumes:
+  postgres-data:

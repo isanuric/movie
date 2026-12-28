@@ -1,7 +1,9 @@
 # Movie API
 
 ## Dependencies and required tools
-Java 25 (JDK; Gradle comes with the wrapper `./gradlew`), Docker, Kubectl, Minikube, Kustomize
+* Docker (with Compose): enough to run the app
+* Kubernetes: additionally Minikube and Kubectl
+* Development and tests: Java 25 (JDK); Gradle comes with the wrapper `./gradlew`
 
 Spring Boot 4.2, PostgreSQL 19
 
@@ -10,6 +12,14 @@ No password is stored in the repository. Choose one:
 `$ export DB_PW='<your password>'`
 
 Set `DB_PW` before you start: `start.sh` creates the Kubernetes secret `movie-secret` from it (not with `minikube-active`, which reuses the existing secret).
+
+PostgreSQL only applies the password when the database is created. To change it later, run `ALTER USER postgres PASSWORD '...'` in `psql`, or delete the database (Docker: `docker compose down -v`, which also needs `DB_PW` set).
+
+## Quick Start with Docker
+`$ docker compose up --build`  
+The API runs on `localhost:8080` ([REST API Documentation](http://localhost:8080/swagger-ui.html)).
+If the port is taken: `APP_PORT=18080 docker compose up --build`.
+Stop with `docker compose down` (add `-v` to delete the database).
 
 ## Quick Start in Kubernetes
 * Run bash script and follow commands  

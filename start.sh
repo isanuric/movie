@@ -1,22 +1,17 @@
 #!/bin/bash
-
-modus=$1
-if [[ $modus != "minikube-active" ]]; then
-  : "${DB_PW:?set DB_PW to the database password}"
-fi
+set -e
 
 # Start minikube
+modus=$1
 echo $modus
 if [[ $modus != "minikube-active" ]]; then
+  : "${DB_PW:?set DB_PW to the database password}"
   minikube start
+  minikube addons enable ingress
 fi
 
-# Set docker to point to minikube
-eval $(minikube docker-env)
-
-# Docker
-./gradlew clean build
-docker build --tag=movie:0.0.1-SNAPSHOT .
+# Build the image inside minikube
+minikube image build -t movie:0.0.1-SNAPSHOT .
 
 # Build and apply manifests
 if [[ $modus != "minikube-active" ]]; then
@@ -24,19 +19,17 @@ if [[ $modus != "minikube-active" ]]; then
     --dry-run=client -o yaml | kubectl apply -f -
 fi
 kubectl apply -f k8s/ingress/ingress.yaml
-kustomize build k8s/postgres | kubectl apply -f -
-kustomize build k8s/movie | kubectl apply -f -
+kubectl apply -k k8s/postgres
+kubectl apply -k k8s/movie
 # the image tag does not change, so a running pod would keep the old build
 kubectl rollout restart deployment/movie
+kubectl rollout status deployment/movie --timeout=300s
 
-# Enable ingress addon for minikube
 if [[ $modus != "minikube-active" ]]; then
-  minikube addons enable ingress
   # Tunnel minikube
   minikube tunnel
 else
   echo
-  sleep 15
   for i in {1..10}; do
     curl -X POST localhost/movie -H 'Content-Type: application/json' \
       -d "{\"name\":\"Movie $i\",\"author\":\"Author $i\",\"regisseur\":\"Regisseur $i\"}"
