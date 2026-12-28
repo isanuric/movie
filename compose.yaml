@@ -26,5 +26,32 @@ services:
       interval: 3s
       retries: 30
 
+  # one-shot: fills an empty catalogue, then exits
+  seed:
+    image: node:26-alpine
+    command: ["node", "/seed/movies.mjs"]
+    environment:
+      BACKEND_URL: http://movie:8080
+    volumes:
+      - ./seed:/seed:ro
+    depends_on:
+      movie:
+        condition: service_healthy
+
+  movie-fe:
+    build: fe
+    image: movie-fe:0.0.1-SNAPSHOT
+    environment:
+      BACKEND_URL: http://movie:8080
+    ports:
+      - "127.0.0.1:${FE_PORT:-3000}:3000"
+    depends_on:
+      seed:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "wget", "-qO", "/dev/null", "http://127.0.0.1:3000/"]
+      interval: 3s
+      retries: 20
+
 volumes:
   postgres-data:

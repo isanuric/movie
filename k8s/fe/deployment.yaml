@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: movie-fe
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      deploy: movie-fe-pod
+  template:
+    metadata:
+      labels:
+        deploy: movie-fe-pod
+    spec:
+      containers:
+        - name: movie-fe
+          image: movie-fe:0.0.1-SNAPSHOT
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: BACKEND_URL
+              value: http://movie-service
+          ports:
+            - containerPort: 3000
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 3000
+            periodSeconds: 5
+            timeoutSeconds: 5
