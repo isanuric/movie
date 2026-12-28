@@ -14,16 +14,22 @@ spec:
     spec:
       containers:
         - name: postgres
-          image: postgres:10.4
+          image: postgres:19
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 5432
+          env:
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: movie-secret
+                  key: spring.datasource.password
           envFrom:
             - configMapRef:
                 name: postgres-config
           # Mount into Container
           volumeMounts:
-            - mountPath: /var/lib/postgresql/data
+            - mountPath: /var/lib/postgresql
               name: postgredb
       # Mount into the POD (POD level)
       volumes:

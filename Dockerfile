@@ -1,4 +1,4 @@
-FROM azul/zulu-openjdk-alpine:11
+FROM eclipse-temurin:25-jre-alpine
 
 # Copy jar file into the image.
 COPY target/movie-0.0.1-SNAPSHOT.jar movie-0.0.1-SNAPSHOT.jar

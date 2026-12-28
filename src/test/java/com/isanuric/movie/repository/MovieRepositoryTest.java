@@ -5,7 +5,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -19,9 +19,11 @@ class MovieRepositoryTest {
     @Autowired
     private MovieRepository movieRepository;
 
+    private long id;
+
     @BeforeEach
     void setup() {
-        movieRepository.save(new Movie("Taxi Driver", "Paul Schrader", "Martin Scorsese"));
+        id = movieRepository.save(new Movie("Taxi Driver", "Paul Schrader", "Martin Scorsese")).getId();
     }
 
     @AfterEach
@@ -31,7 +33,7 @@ class MovieRepositoryTest {
 
     @Test
     void findById() {
-        Movie movie = movieRepository.findById(1);
+        Movie movie = movieRepository.findById(id);
         assertEquals("Taxi Driver", movie.getName());
         assertEquals("Paul Schrader", movie.getAuthor());
         assertEquals("Martin Scorsese", movie.getRegisseur());

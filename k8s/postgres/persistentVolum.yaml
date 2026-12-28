@@ -28,4 +28,4 @@ spec:
   accessModes:
     - ReadWriteMany
   hostPath:
-    path: "/tmp/postgres"
+    path: "/tmp/postgres19"
